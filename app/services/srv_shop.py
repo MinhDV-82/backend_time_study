@@ -11,6 +11,24 @@ class ShopService(BaseService[ShopEntity]):
     def __init__(self):
         super().__init__(ShopEntity)
 
+    def create_bulk(self, data_list: list[dict]) -> list[ShopEntity]:
+        objects = []
+        for data in data_list:
+            obj = self.model(**data)
+            db.session.add(obj)
+            objects.append(obj)
+        
+        try:
+            db.session.commit()
+            for obj in objects:
+                db.session.refresh(obj)
+        except Exception:
+            db.session.rollback()
+            raise
+            
+        return objects
+
+
 
 class ShopPurchaseService(BaseService[ShopPurchaseEntity]):
 

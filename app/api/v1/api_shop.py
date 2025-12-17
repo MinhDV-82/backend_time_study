@@ -40,6 +40,26 @@ def create_shop_item(
         raise CustomException(exception=e)
 
 
+@router.post(
+    "/bulk",
+    response_model=DataResponse[List[ShopBaseResponse]],
+    status_code=status.HTTP_201_CREATED,
+)
+def create_bulk_shop_items(
+    shop_data_list: List[ShopCreateRequest],
+    current_user: UserEntity = Depends(AuthenticateUserEntityRequired()),
+) -> Any:
+    """
+    Tạo nhiều sản phẩm cùng lúc
+    """
+    try:
+        data_list = [item.model_dump() for item in shop_data_list]
+        new_shops = shop_service.create_bulk(data_list=data_list)
+        return DataResponse(http_code=status.HTTP_201_CREATED, data=new_shops)
+    except Exception as e:
+        raise CustomException(exception=e)
+
+
 @router.get(
     "",
     response_model=DataResponse[List[ShopWithPurchaseStatusResponse]],
